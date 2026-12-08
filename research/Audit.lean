@@ -1,0 +1,6 @@
+import Erdos855
+
+#print axioms Erdos855.erdos_855_variants_riemann_hypothesis_of_schoenfeld
+#print axioms Erdos855.erdos_855_variants_riemann_hypothesis_exceptions_of_schoenfeld
+#print axioms Erdos855.lt_of_piBound
+#print axioms Erdos855.exceptions_of_piBound
