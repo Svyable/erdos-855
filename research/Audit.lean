@@ -1,4 +1,6 @@
-import Erdos855
+module
+
+public import Erdos855
 
 #print axioms Erdos855.erdos_855_variants_riemann_hypothesis_of_schoenfeld
 #print axioms Erdos855.erdos_855_variants_riemann_hypothesis_exceptions_of_schoenfeld
