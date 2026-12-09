@@ -1,7 +1,6 @@
-module
 
-public import Erdos855.LogIntegral
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Erdos855RH.LogIntegral
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The analytic core of the Erdős 855 estimate
@@ -11,7 +10,6 @@ For `X` large, `4 ≤ Y ≤ X` and `Y ≥ (2 + ε) C √X (log X)²`, the gain
 `√u log u` at `u = X + Y, X, Y`.  The proof splits on whether `log Y ≤ (1/2 + ε/40) log X`.
 -/
 
-@[expose] public section
 
 open Real
 

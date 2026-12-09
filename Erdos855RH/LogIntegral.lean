@@ -1,8 +1,7 @@
-module
 
-public import Erdos855.Defs
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Schoenfeld.Statement
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Elementary estimates for the logarithmic integral
@@ -11,7 +10,6 @@ Bounds on `∫ t in a..b, 1 / log t` for `2 ≤ a ≤ b`, the identity
 `li b - li a = ∫ t in a..b, 1 / log t`, and `∫ t in 2..x, 1 / log t ≤ li x`.
 -/
 
-@[expose] public section
 
 open Real MeasureTheory intervalIntegral Set
 

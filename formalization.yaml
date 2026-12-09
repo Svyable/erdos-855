@@ -2,17 +2,18 @@
 version: "v0.4"
 
 project:
-  name: "Erdős Problem 855: the RH variants from Schoenfeld's bound"
+  name: "Erdős Problem 855: the RH variants from the Riemann Hypothesis"
   description: >-
     Lean 4 proofs of the two RH-conditional variants of Erdős Problem 855 due to
     Chahal, Elma, Fellini, Vatwani and Vo (arXiv:2503.02766, Corollaries 1.2 and
-    1.5), as stated in Formal Conjectures PR #8223, with the hypothesis
-    RiemannHypothesis replaced by Schoenfeld's explicit bound
-    |π(x) − li x| < √x log x / (8π) for x ≥ 2657. The problem itself is open and
-    is not proved here.
+    1.5), exactly as stated in Formal Conjectures PR #8223, with Mathlib's
+    RiemannHypothesis as the only hypothesis. The full dependency chain (Rosser's
+    zero count, the explicit formula for ψ, the asymptotic Schoenfeld bound) is
+    proved in Lean with standard axioms and no native_decide. The problem itself
+    is open and is not proved here.
   authors:
     - "Sven Hardy Benson"
-  license: "Apache-2.0"
+  license: "GPL-3.0-only"
   responsible_maintainers:
     - "Sven Hardy Benson"
 
@@ -51,26 +52,26 @@ sources:
     type: "article"
     location: "Math. Comp. 30 (1976), 337–360"
     relationship: "background"
-    note: "Corollary 1 is the hypothesis SchoenfeldPi; not formalized here."
+    note: "Theorem 10 and Corollary 1 under RH; formalized in conjectures-lean. Used here in asymptotic form, with constant (1+δ)/(8π)."
     author_endorsement: "n/a"
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/pull/8223"
     relationship: "builds-on"
-    note: "Statements of erdos_855.variants.riemann_hypothesis and ..._exceptions, copied with RiemannHypothesis replaced by SchoenfeldPi. Real.logIntegral is copied from Formal Conjectures (Apache-2.0)."
-  - id: "https://github.com/senamakel/conjectures-lean/tree/f34a548/conjectures/schoenfeld-rh"
+    note: "Statements of erdos_855.variants.riemann_hypothesis and ..._exceptions, copied verbatim."
+  - id: "https://github.com/senamakel/conjectures-lean/tree/f34a5482921096c7f0a7c40e43aca1dc21987635/conjectures/schoenfeld-rh"
     relationship: "builds-on"
-    note: "PiBound and SchoenfeldPi copied verbatim; schoenfeldPi_of_RH proves RiemannHypothesis → SchoenfeldPi there (uses native_decide; Lean v4.36.0; not built here)."
+    note: "Dependency: psi_explicit, psi_le_large, pi_sub_li_eq and the integral bounds, plus the vendored Rosser zero count. None of its native_decide modules are imported."
   - id: "https://github.com/leanprover-community/riemann-hypothesis"
     relationship: "related"
-    note: "L. Alpöge's certified Lean proof of RiemannHypothesis, which with the two steps above makes both variants unconditional."
+    note: "L. Alpöge's certified Lean proof of RiemannHypothesis; not used or built here."
 
 status:
   scope: >-
-    Proved with standard axioms: both CEFVV25 corollaries from SchoenfeldPi,
-    and the general forms for any bound |π(x) − li x| < C √x log x (x ≥ x₀),
-    C > 0. Not proved here: SchoenfeldPi itself (proved from RH in
-    conjectures-lean with native_decide), RH (Alpöge), and Erdős 855 itself.
+    Proved with standard axioms: both CEFVV25 corollaries from RiemannHypothesis,
+    the general forms for any bound |π(x) − li x| < C √x log x eventually, and
+    the eventual bound with constant (1+δ)/(8π) from RH. Not proved here: RH
+    (Alpöge) and Erdős 855 itself.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -88,36 +89,37 @@ automation:
       prompting_notes: "n/a"
   spend_usd: "not tracked"
   notes: >-
-    The mathematics is CEFVV25's corollaries; the Lean proof was written with
-    AI assistance and checked by the Lean kernel.
+    The mathematics is CEFVV25's corollaries and Schoenfeld's analytic argument;
+    the Lean proof was written with AI assistance and checked by the Lean kernel.
 
 fidelity:
   divergences: >-
-    Conclusions are character-for-character those of Formal Conjectures PR #8223.
-    The hypothesis is Schoenfeld.SchoenfeldPi instead of RiemannHypothesis.
+    None. Hypotheses and conclusions are character-for-character those of
+    Formal Conjectures PR #8223.
 
 review:
   status: "self-assessed"
   reviewers:
     - "none"
   notes: >-
-    Statements compared with PR #8223's 855.lean. No external review yet.
+    Statements compared with PR #8223's 855.lean. Comparator not yet run. No external review yet.
 
 alignment:
   namespace: "Erdos855"
   statements:
     - source: "CEFVV25 Corollary 1.2"
-      lean: "Erdos855.erdos_855_variants_riemann_hypothesis_of_schoenfeld"
+      lean: "Erdos855.erdos_855.variants.riemann_hypothesis"
       module: "Challenge"
       status: "proved"
-      note: "From SchoenfeldPi."
+      note: "From RiemannHypothesis."
     - source: "CEFVV25 Corollary 1.5"
-      lean: "Erdos855.erdos_855_variants_riemann_hypothesis_exceptions_of_schoenfeld"
+      lean: "Erdos855.erdos_855.variants.riemann_hypothesis_exceptions"
       module: "Challenge"
       status: "proved"
-      note: "From SchoenfeldPi."
+      note: "From RiemannHypothesis."
 
 acknowledgements: >-
   B. Chahal, E. Elma, N. Fellini, A. Vatwani, D. N. T. Vo, L. Schoenfeld,
-  L. Alpöge, the conjectures-lean authors, Paul Erdős, Thomas Bloom, Mathlib,
-  and Google DeepMind's Formal Conjectures project.
+  J. B. Rosser, the conjectures-lean, RSBounds, ternary-goldbach and zeta-lab
+  authors, Paul Erdős, Thomas Bloom, Mathlib, and Google DeepMind's Formal
+  Conjectures project.

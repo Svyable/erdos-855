@@ -2,15 +2,10 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Erdos855.erdos_855_variants_riemann_hypothesis_of_schoenfeld",
-    "Erdos855.erdos_855_variants_riemann_hypothesis_exceptions_of_schoenfeld"
+    "Erdos855.erdos_855.variants.riemann_hypothesis",
+    "Erdos855.erdos_855.variants.riemann_hypothesis_exceptions"
   ],
-  "definition_names": [
-    "Real.logIntegralTwo",
-    "Real.logIntegral",
-    "Schoenfeld.PiBound",
-    "Schoenfeld.SchoenfeldPi"
-  ],
+  "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
   "enable_nanoda": true
 }

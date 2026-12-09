@@ -1,18 +1,20 @@
-name = "Erdos855"
-version = "0.1.0"
-defaultTargets = ["Erdos855", "Challenge", "Solution"]
+name = "Erdos855RH"
+defaultTargets = ["Erdos855RH", "Challenge", "Solution"]
 
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
 
+# Schoenfeld's RH bounds and Rosser's zero count, from senamakel/conjectures-lean.
+# Only modules free of `native_decide` are imported (see README).
 [[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.35.0-rc2"
+name = "Schoenfeld"
+git = "https://github.com/senamakel/conjectures-lean"
+rev = "f34a5482921096c7f0a7c40e43aca1dc21987635"
+subDir = "conjectures/schoenfeld-rh"
 
 [[lean_lib]]
-name = "Erdos855"
+name = "Erdos855RH"
 
 [[lean_lib]]
 name = "Challenge"

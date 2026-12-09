@@ -1,6 +1,5 @@
-module
 
-public import Erdos855.Main
+import Erdos855RH.Main
 
 /-!
 # Counting exceptions to Erdős 855
@@ -10,7 +9,6 @@ From `Schoenfeld.PiBound C x₀`, the number of pairs `2 ≤ y ≤ x ≤ X` with
 Chahal–Elma–Fellini–Vatwani–Vo (arXiv:2503.02766), via `lt_of_piBound` with `ε = 1`.
 -/
 
-@[expose] public section
 
 open Real Filter Asymptotics
 

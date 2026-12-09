@@ -1,7 +1,6 @@
-module
 
-public import Erdos855.Core
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Erdos855RH.Core
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Erdős 855 from an explicit prime-counting error bound
@@ -12,7 +11,6 @@ constant `C = 1/(8π)` this is Corollary 1.2 of Chahal–Elma–Fellini–Vatwan
 (arXiv:2503.02766).
 -/
 
-@[expose] public section
 
 open Real Filter
 

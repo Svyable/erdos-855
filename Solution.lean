@@ -1,10 +1,8 @@
-module
-
-public import Erdos855
+import Erdos855RH.Variants
 
 /-!
 # Erdős Problem 855, RH variants: proofs
 
-Every theorem of `Challenge.lean` is available here under the same name and statement,
-proved in `Erdos855.Variants`. The definitions come from `Erdos855.Defs`.
+Both theorems of `Challenge.lean` are proved in `Erdos855RH.Variants` under the same names
+and statements.
 -/
