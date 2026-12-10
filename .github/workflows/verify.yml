@@ -29,7 +29,13 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # First run (48544370737) hit the 120-minute cap with the Comparator step
+    # still in con-ron: Build took ~37 min and the sandboxed rebuild +
+    # export another ~2 min, but con-ron on the Solution export ran
+    # 12:58–14:19 without finishing. Nothing had failed; the job was
+    # cancelled by the timeout. 360 gives the independent-kernel replay
+    # room to complete on a shared runner.
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
