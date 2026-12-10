@@ -1,0 +1,76 @@
+# CI workflow for Svyable/erdos-855, ported from the readiness branch
+# (`readiness/erdos-855-toolchain-rc2`, PR #1) onto main at 4ed6204.
+# Port notes (Dec 10, 2026):
+# - PR #1's only recorded run (48127472640) failed at `actions/checkout`:
+#   "No url found for submodule path '.lake/packages/Cli' in .gitmodules" —
+#   that branch had committed `.lake` gitlinks. Main tracks no `.lake`
+#   (`.gitignore` covers it) and no `.gitmodules`, so checkout works here.
+#   No toolchain/manifest change was needed: main stays on v4.36.0 with
+#   the Schoenfeld git dependency as pinned in lake-manifest.json.
+# - The readiness workflow only built + grepped for sorry. This port adds
+#   the two gates the submit decision needs: the CheckAxioms audit
+#   (standard axioms only) and the exact-head Comparator replay via
+#   scripts/verify-comparator.sh (same `lake comparator` replay pattern
+#   as Svyable/erdos-1168's scripts/verify-comparator.sh).
+# - The sorry gate covers the SOLUTION path only (Solution.lean,
+#   Erdos855RH.lean, Erdos855RH/). Challenge.lean carries 2 sorries by
+#   design (statements only) and is NOT scanned.
+name: Verify Lean proof and Comparator
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # First run (48544370737) hit the 120-minute cap with the Comparator step
+    # still in con-ron: Build took ~37 min and the sandboxed rebuild +
+    # export another ~2 min, but con-ron on the Solution export ran
+    # 12:58–14:19 without finishing. Nothing had failed; the job was
+    # cancelled by the timeout. 360 gives the independent-kernel replay
+    # room to complete on a shared runner.
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build
+        run: |
+          lake exe cache get
+          lake build
+      - name: Audit axioms of the two RH variants
+        run: |
+          set -o pipefail
+          lake env lean CheckAxioms.lean | tee axioms-audit.log
+          python3 - <<'PY'
+          import pathlib
+          s = pathlib.Path('axioms-audit.log').read_text()
+          for name in ('erdos_855.variants.riemann_hypothesis',
+                       'erdos_855.variants.riemann_hypothesis_exceptions'):
+              line = f"'Erdos855.{name}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+              assert line in s, f"missing or non-standard axiom line for {name}:\n{s}"
+          print("axiom audit: both RH variants depend only on [propext, Classical.choice, Quot.sound]")
+          PY
+      - name: Fail on sorry/admit in the solution path
+        run: |
+          if grep -rnE '\b(sorry|admit)\b' Solution.lean Erdos855RH.lean Erdos855RH/; then
+            echo "sorry/admit found in the solution path" >&2
+            exit 1
+          fi
+          echo "solution path sorry-free"
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Independently compare challenge and solution
+        run: bash scripts/verify-comparator.sh
