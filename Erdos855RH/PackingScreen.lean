@@ -150,23 +150,28 @@ theorem widthMinimal_three_dvd_of_prime_sub_two {N x h : ℕ} (hw : WidthMinimal
   simp only [Nat.sub_zero, Nat.add_zero, Nat.sub_self] at le re
   have hlstep := count_step_prime E.2.2.1
   have hlmid' := count_step (x+1)
-  rw [show x+1+1 = x+2 by omega, if_neg hlmid] at hlmid'
+  rw [show x+1+1 = x+2 by omega] at hlmid'
+  simp [hlmid] at hlmid'
   have hl : Nat.Prime (x+3) := by
     by_contra hn
     have hlast := count_step (x+2)
-    rw [show x+2+1 = x+3 by omega, if_neg hn] at hlast
+    rw [show x+2+1 = x+3 by omega] at hlast
+    simp [hn] at hlast
     omega
   have z₁ : x+h-3+1 = x+h-2 := by omega
   have z₂ : x+h-2+1 = x+h-1 := by omega
   have z₃ : x+h-1+1 = x+h := by omega
   have hrstep := count_step (x+h-1)
-  rw [z₃, if_pos E.2.2.2] at hrstep
+  rw [z₃] at hrstep
+  simp [E.2.2.2] at hrstep
   have hrmid' := count_step (x+h-2)
-  rw [z₂, if_neg hrmid] at hrmid'
+  rw [z₂] at hrmid'
+  simp [hrmid] at hrmid'
   have hr : Nat.Prime (x+h-2) := by
     by_contra hn
     have hlast := count_step (x+h-3)
-    rw [z₁, if_neg hn] at hlast
+    rw [z₁] at hlast
+    simp [hn] at hlast
     omega
   have ml := lower_twin_mod_three E.2.2.1 (show Nat.Prime (x+1+2) by exact hl)
     (by omega)
