@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - Erdos855RH/PackingScreen.lean
+      - Erdos855RH/WheelScreen.lean
       - .github/workflows/packing-screen.yml
       - lean-toolchain
       - lake-manifest.json
   pull_request:
     paths:
       - Erdos855RH/PackingScreen.lean
+      - Erdos855RH/WheelScreen.lean
       - .github/workflows/packing-screen.yml
       - lean-toolchain
       - lake-manifest.json
@@ -27,14 +29,18 @@ jobs:
         with:
           build: false
           lint: false
+          use-mathlib-cache: false
+          use-github-cache: false
           test: false
       - name: Compile the structural theorems and audit axioms
         shell: bash
         run: |
           set -euo pipefail
           lake exe cache get Mathlib.NumberTheory.PrimeCounting Mathlib.Order.Filter.AtTopBot.Prod
-          lake env lean -DwarningAsError=true Erdos855RH/PackingScreen.lean | tee packing-axioms.log
-          for decl in eventual_packing_iff formalConjectures_packing_iff widthMinimal_edges widthMinimal_trim widthMinimal_three_dvd_of_prime_sub_two widthMinimal_odd cutoff_iff_screened
+          mkdir -p .lake/build/lib/lean/Erdos855RH
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/Erdos855RH/PackingScreen.olean Erdos855RH/PackingScreen.lean | tee packing-axioms.log
+          lake env lean -DwarningAsError=true Erdos855RH/WheelScreen.lean | tee -a packing-axioms.log
+          for decl in eventual_packing_iff formalConjectures_packing_iff widthMinimal_edges widthMinimal_trim widthMinimal_three_dvd_of_prime_sub_two widthMinimal_odd cutoff_iff_screened widthMinimal_wheel residue155_not_minimal width155_not_minimal wheel155_separates_joint_from_one_sided width39_not_minimal wheel39_separates_lcm_from_compatible_wheels
           do
             grep -Fx "'Erdos855.${decl}' depends on axioms: [propext, Classical.choice, Quot.sound]" packing-axioms.log
           done
