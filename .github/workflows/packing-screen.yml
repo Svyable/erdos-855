@@ -1,0 +1,40 @@
+name: Check prime packing and minimum-width sieve
+on:
+  push:
+    paths:
+      - Erdos855RH/PackingScreen.lean
+      - .github/workflows/packing-screen.yml
+      - lean-toolchain
+      - lake-manifest.json
+  pull_request:
+    paths:
+      - Erdos855RH/PackingScreen.lean
+      - .github/workflows/packing-screen.yml
+      - lean-toolchain
+      - lake-manifest.json
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          build: false
+          lint: false
+          test: false
+      - name: Compile the structural theorems and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib.NumberTheory.PrimeCounting Mathlib.Order.Filter.AtTopBot.Prod
+          lake env lean -DwarningAsError=true Erdos855RH/PackingScreen.lean | tee packing-axioms.log
+          for decl in eventual_packing_iff formalConjectures_packing_iff widthMinimal_edges widthMinimal_trim widthMinimal_three_dvd_of_prime_sub_two widthMinimal_odd cutoff_iff_screened
+          do
+            grep -Fx "'Erdos855.${decl}' depends on axioms: [propext, Classical.choice, Quot.sound]" packing-axioms.log
+          done
