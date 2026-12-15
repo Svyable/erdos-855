@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The exported proof closure exceeds nanoda\'s default Rust worker stack.
+# Retain all independent kernels and give each worker a bounded 64 MiB stack.
+ulimit -s 65536
+export RUST_MIN_STACK=67108864
+
 # Judge Solution against Challenge the way Palomar does: with the `lake
 # comparator` that ships in this project's own toolchain, replaying the proof
 # through Lean's kernel and the toolchain's bundled independent kernels
