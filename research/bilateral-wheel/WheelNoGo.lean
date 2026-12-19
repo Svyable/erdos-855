@@ -43,4 +43,66 @@ theorem threshold_from_density_gap {lower upper d C : Nat} (gap : upper < lower)
 
 #print axioms threshold_from_density_gap
 #print axioms all_trims_survive
+
+/-- Shift a common multiple beyond a fixed width. Every point in its terminal
+window has an explicit proper divisor and hence cannot be prime. -/
+theorem terminal_window_divisor {base c width : Nat} (positive : 0 < base)
+    (room : width + 1 ≤ c)
+    (covered : ∀ a, 2 ≤ a → a ≤ c → a ∣ base) :
+    ∀ j, j < width → ∃ a, 2 ≤ a ∧ a < base+c-j ∧ a ∣ base+c-j := by
+  intro j hj
+  have h : base+c-j = base+(c-j) := by omega
+  refine ⟨c-j, by omega, by omega, ?_⟩
+  rw [h]
+  exact Nat.dvd_add (covered _ (by omega) (by omega)) (Nat.dvd_refl _)
+
+/-- Constructive common multiple for the interval [1,c]. -/
+def initialProduct : Nat → Nat
+  | 0 => 1
+  | d+1 => (d+1) * initialProduct d
+
+theorem dvd_initialProduct {a c : Nat} (ha : 0 < a) (hc : a ≤ c) :
+    a ∣ initialProduct c := by
+  induction c with
+  | zero => omega
+  | succ c ih =>
+    rw [initialProduct]
+    if h : a = c+1 then
+      rw [h]
+      exact Nat.dvd_mul_right _ _
+    else
+      exact Nat.dvd_trans (ih (by omega)) (Nat.dvd_mul_left _ _)
+
+theorem initialProduct_pos (c : Nat) : 0 < initialProduct c := by
+  induction c with
+  | zero => decide
+  | succ c ih => rw [initialProduct]; exact Nat.mul_pos (by omega) ih
+
+/-- Arbitrarily large widths congruent to 1 modulo any nontrivial wheel have
+a uniformly prescribed terminal window of explicit composite numbers. -/
+theorem arbitrarily_late_terminal_window (M width limit : Nat) (hM : 1 < M) :
+    ∃ h, limit < h ∧ h % M = 1 ∧ width ≤ h ∧
+      ∀ j, j < width → ∃ a, 2 ≤ a ∧ a < h-j ∧ a ∣ h-j := by
+  let c := 1 + M * (width+1)
+  have hc₁ : width + 1 ≤ c := by
+    have h := Nat.mul_le_mul_right (width+1) (show 1 ≤ M by omega)
+    simp only [Nat.one_mul] at h
+    omega
+  let t := initialProduct c * (limit+1)
+  let base := M * t
+  have ht : limit+1 ≤ t := by
+    have h := Nat.mul_le_mul_right (limit+1) (show 1 ≤ initialProduct c from initialProduct_pos c)
+    simpa [t] using h
+  have hb : t ≤ base := by
+    have h := Nat.mul_le_mul_right t (show 1 ≤ M by omega)
+    simpa [base] using h
+  refine ⟨base+c, by omega, ?_, by omega, ?_⟩
+  · rw [show base+c = 1 + M*(t + (width+1)) by simp [base, c, Nat.mul_add]; omega,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hM]
+  · apply terminal_window_divisor (by omega) hc₁
+    intro a ha hc
+    exact Nat.dvd_trans (dvd_initialProduct (by omega) hc)
+      (Nat.dvd_trans (Nat.dvd_mul_right _ _) (Nat.dvd_mul_left _ _))
+
+#print axioms arbitrarily_late_terminal_window
 end Erdos855.WheelNoGo
