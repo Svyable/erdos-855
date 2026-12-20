@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The exported proof closure exceeds nanoda\'s default Rust worker stack.
-# Retain all independent kernels and give each worker a bounded 64 MiB stack.
-ulimit -s 65536
-export RUST_MIN_STACK=67108864
+# Bound the main stack for serial NanoDa. Lake clears RUST_MIN_STACK.
+ulimit -S -s 262144
 
-# Judge Solution against Challenge the way Palomar does: with the `lake
+# Check the same targets and kernels as Palomar using the `lake
 # comparator` that ships in this project's own toolchain, replaying the proof
 # through Lean's kernel and the toolchain's bundled independent kernels
 # (NanoDa and con-ron). Nothing is built from a pin; everything that judges
@@ -35,7 +33,7 @@ done
 
 # Palomar ignores `enable_nanoda` and rejects `external_kernels` in a submitted
 # comparator.json: it registers the toolchain's bundled kernels itself. This
-# generated copy does the same, so the local check judges as the registry does.
+# generated copy does the same, with NanoDa scheduled serially for this local replay.
 config=$(mktemp "${TMPDIR:-/tmp}/palomar-comparator.XXXXXX")
 trap 'rm -f "$config"' EXIT
 python3 - comparator.json "$config" "$prefix" <<'PY'
@@ -57,7 +55,7 @@ if "external_kernels" in config:
     raise SystemExit(1)
 config.pop("enable_nanoda", None)
 config["external_kernels"] = {
-    "nanoda": [f"{prefix}/bin/nanoda_bin"],
+    "nanoda": [str(pathlib.Path("scripts/nanoda-serial.py").resolve()), f"{prefix}/bin/nanoda_bin"],
     "con-ron": [f"{prefix}/bin/con-ron"],
 }
 pathlib.Path(destination).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
